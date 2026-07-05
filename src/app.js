@@ -1,0 +1,10 @@
+const express = require('express');
+const cookieParser = require("cookie-parser");
+const morgan = require('morgan');
+const app = express();
+const authRoutes = require('./routes/auth.routes');
+app.use(express.json());
+app.use(morgan('dev'));
+app.use(cookieParser());
+app.use('/api/auth', authRoutes);
+module.exports = app;
