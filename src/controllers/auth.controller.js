@@ -18,15 +18,17 @@ if(!newUser){
   return res.status(500).json({message: 'Error creating user'});
 }
 console.log('New user created:', newUser,JWT_SECRET);
-const token = jwt.sign({id:newUser._id},JWT_SECRET,{expiresIn:'1h'});
-if(!token){
+const accessToken = jwt.sign({id:newUser._id},JWT_SECRET,{expiresIn:'15m'});
+if(!accessToken){
   return res.status(500).json({message: 'Error generating token'});
 }
-res.cookie("token", token, {
-  httpOnly: true,
-  maxAge: 60 * 60 * 1000 // 1 hour
-});
-return res.status(201).json({message: 'User created successfully',token,newUser});
+const refreshToken = jwt.sign({id:newUser._id},JWT_SECRET,{expiresIn:'7d'});
+if(!refreshToken){
+  return res.status(500).json({message: 'Error generating refresh token'});
+}
+res.cookie('refreshToken' , refreshToken, {httpOnly:true,secure:process.env.NODE_ENV === 'production',maxAge:7*24*60*60*1000});
+
+return res.status(201).json({message: 'User created successfully',accessToken,newUser});
 }
 
 async function getMe(req, res) {
@@ -36,5 +38,15 @@ async function getMe(req, res) {
   }
   return res.status(200).json({user});
 }
+async function refresh(req, res) {
+  const refreshToken = req.cookies.refreshToken;
+  if (!refreshToken) {
+    return res.status(401).json({message: 'Access denied. No refresh token provided.'});
+}
+const decoded = jwt.verify(refreshToken, JWT_SECRET);
+const accessToken = jwt.sign({id:decoded.id},JWT_SECRET,{expiresIn:'15m'});
+res.status(200).json({accessToken});
+}
 
-module.exports = {register,getMe};
+
+module.exports = {register,getMe,refresh};

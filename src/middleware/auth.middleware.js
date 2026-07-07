@@ -3,7 +3,7 @@ const userModel = require("../models/user.model");
 
 const JWT_SECRET = process.env.JWT_SECRET;
 const safeMiddleware = async (req, res, next) => {
-const token = req.cookies.token || req.headers.authorization?.split(' ')?.[1];
+const token = req.cookies.accessToken || req.headers.authorization?.split(' ')?.[1];
 if (!token) {
   return res.status(401).json({message: 'Access denied. No token provided.'});
 }
